@@ -22,6 +22,12 @@ import { ExpertTags } from "@/components/RequirementCard";
 import { completeness } from "@/utils/requirements";
 import { Tag, TagLegend } from "@/components/TagLegend";
 import { CLASS_LABEL, STATUS_LABEL, SUBTYPE_LABEL } from "@/components/TagLegend/labels";
+import { ExportDropdown } from "@/components/ExportDropdown";
+import {
+  downloadRequirementsFile,
+  formatRequirementsList,
+  type ExportFormat,
+} from "@/utils/export-requirements";
 
 export const Route = createFileRoute("/projects/$projectId/requirements/")({
   component: RequirementsPage,
@@ -129,15 +135,27 @@ function RequirementsPage() {
               Search persisted requirements, their status and topics.
             </Typography>
           </div>
-          <Button
-            variant="outline"
-            className="h-9 px-3"
-            onClick={() => void loadRequirements()}
-            disabled={isLoading}
-          >
-            <RefreshCw className={isLoading ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Update</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <ExportDropdown
+              disabled={isLoading || filteredRequirements.length === 0}
+              onSelectFormat={(format: ExportFormat) =>
+                downloadRequirementsFile(
+                  formatRequirementsList(filteredRequirements, format),
+                  `requirements-${projectId}`,
+                  format,
+                )
+              }
+            />
+            <Button
+              variant="outline"
+              className="h-9 px-3"
+              onClick={() => void loadRequirements()}
+              disabled={isLoading}
+            >
+              <RefreshCw className={isLoading ? "animate-spin" : ""} />
+              <span className="hidden sm:inline">Update</span>
+            </Button>
+          </div>
         </header>
 
         <section className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8">

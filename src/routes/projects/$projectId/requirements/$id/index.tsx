@@ -24,6 +24,12 @@ import type {
   AcceptanceCriterion,
   RequirementDetails,
 } from "@/services/api.types";
+import { ExportDropdown } from "@/components/ExportDropdown";
+import {
+  downloadRequirementsFile,
+  formatRequirementDetails,
+  type ExportFormat,
+} from "@/utils/export-requirements";
 
 export const Route = createFileRoute("/projects/$projectId/requirements/$id/")({
   component: RequirementDetailsPage,
@@ -146,15 +152,28 @@ function RequirementDetailsPage() {
               Details, quality and traceability of a requirement
             </Typography>
           </div>
-          <Button
-            variant="outline"
-            className="h-9 px-3"
-            onClick={() => void loadRequirement()}
-            disabled={isLoading}
-          >
-            <RefreshCw className={isLoading ? "animate-spin" : ""} />
-            <span className="hidden sm:inline">Update</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <ExportDropdown
+              disabled={isLoading || !requirement}
+              onSelectFormat={(format: ExportFormat) => {
+                if (!requirement) return;
+                downloadRequirementsFile(
+                  formatRequirementDetails(requirement, format),
+                  `requirement-${requirement.id}`,
+                  format,
+                );
+              }}
+            />
+            <Button
+              variant="outline"
+              className="h-9 px-3"
+              onClick={() => void loadRequirement()}
+              disabled={isLoading}
+            >
+              <RefreshCw className={isLoading ? "animate-spin" : ""} />
+              <span className="hidden sm:inline">Update</span>
+            </Button>
+          </div>
         </header>
         <section className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8">
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
