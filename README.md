@@ -5,12 +5,15 @@ Product Owner (PO) creates projects, talks to the Digital Twin to define require
 browses the requirements and experts of each project.
 
 Part of the [ProjectGigaBrain](https://github.com/ProjectGigaBrain) organization, next to
-[gigabrain-api](https://github.com/ProjectGigaBrain/gigabrain-api) (backend) and
-[gigabrain-dataset](https://github.com/ProjectGigaBrain/gigabrain-dataset) (evaluation data).
+[gigabrain-api](https://github.com/ProjectGigaBrain/gigabrain-api) (backend),
+[gigabrain-dataset](https://github.com/ProjectGigaBrain/gigabrain-dataset) (evaluation data) and
+[gigabrain-trace](https://github.com/ProjectGigaBrain/gigabrain-trace) (optional memory and
+traceability service, used by the API).
 
 ## Requirements
 
-- Node.js compatible with the Vite version of the project.
+- Node.js 22.6 or newer (the tests run TypeScript directly with `node --test`).
+- Yarn: the project keeps a `yarn.lock`.
 - The GigaBrain API running locally or reachable at the configured URL
   (`python main.py api` in [gigabrain-api](https://github.com/ProjectGigaBrain/gigabrain-api)).
 
@@ -40,15 +43,16 @@ the API in the `X-LLM-Key` header when a conversation is opened; the API does no
 ## Development
 
 ```bash
-npm install
-npm run dev
+yarn install
+yarn dev
 ```
 
 ## Checks
 
 ```bash
-npm run build
-npm run lint
+yarn test     # unit tests (node --test)
+yarn build    # type check and production build
+yarn lint
 ```
 
 ## Routes
@@ -59,8 +63,8 @@ npm run lint
 | `/projects` | List, create and rename projects |
 | `/projects/$projectId/chat` | Start a conversation (optional name) |
 | `/projects/$projectId/conversations/$id` | The conversation: messages, meetings and its drafts, approved or rejected one by one |
-| `/projects/$projectId/requirements` | Saved requirements, with search and filters |
-| `/projects/$projectId/requirements/$id` | Details, Critic validation, quality checks, versions and traceability |
+| `/projects/$projectId/requirements` | Saved requirements, with search, filters and export |
+| `/projects/$projectId/requirements/$id` | Details, Critic validation, quality checks, versions, traceability and export |
 | `/projects/$projectId/epics` | Requirements grouped into epics (stories and constraint cards) and the format report |
 | `/projects/$projectId/experts` | Expert catalog |
 | `/projects/$projectId/experts/$id` | Knowledge file and versions of an expert |
@@ -69,8 +73,8 @@ Each project has its own requirements, conversations and experts.
 
 ## How a conversation works
 
-- **Message** mode: talk to the Twin, attach documents (.txt, .md, .csv, .json, .docx, .pdf).
-- **Meeting** mode: paste a transcript ("Speaker: what was said") or load a .txt/.md file. It is
+- **Message** mode: talk to the Twin, attach documents (.txt, .md, .csv, .json, .docx, .xml, .pdf).
+- **Meeting** mode: paste a transcript ("Speaker: what was said") or load a .txt, .md, .vtt or .srt file. It is
   read one utterance at a time; each requirement becomes a **draft** (D1, D2...). Send the next
   part of the meeting later: it can correct earlier drafts.
 - **Drafts** panel: approve or reject each draft, restore a rejected one, or approve all pending.
@@ -80,6 +84,12 @@ Each project has its own requirements, conversations and experts.
   (pencil next to the name) and empty ones deleted (sidebar).
 - An NFR shows a **constraint card** (quality, scope, measure) instead of a user story. "What do
   the tags mean?" explains every tag.
+
+## Export
+
+The **Export** button downloads the requirements as Markdown, XML, plain text or JSON. On the
+requirements page it exports the list as filtered; on a requirement's page, that requirement
+with its details.
 
 ## Structure
 
@@ -93,4 +103,6 @@ Each project has its own requirements, conversations and experts.
 - `src/components/DraftBoard`: the drafts of a conversation and their actions.
 - `src/components/RequirementCard`: a requirement with its story or constraint card, criteria and checks.
 - `src/components/TagLegend`: the tags and what they mean.
+- `src/components/ExportDropdown`: the Export button and its formats.
 - `src/utils/requirements.ts`: completeness, progress and the experts that contributed.
+- `src/utils/export-requirements.ts`: the requirements written as Markdown, XML, text or JSON (tested in `export-requirements.test.ts`).
