@@ -14,10 +14,12 @@ import type {
 export const CHAT_UPLOAD_CONSTRAINTS = {
   MAX_FILE_SIZE_BYTES: 10 * 1024 * 1024, // 10 MB per file
   MAX_FILES_PER_MESSAGE: 5,
-  ACCEPTED_EXTENSIONS: [".pdf", ".docx", ".md", ".txt", ".csv", ".json"] as const,
+  ACCEPTED_EXTENSIONS: [".pdf", ".docx", ".xml", ".md", ".txt", ".csv", ".json"] as const,
   ACCEPTED_MIME_TYPES: [
     "application/pdf",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/xml",
+    "text/xml",
     "text/markdown",
     "text/x-markdown",
     "text/plain",
