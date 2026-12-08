@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Check, CheckCheck, RotateCcw, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowRightLeft, Check, CheckCheck, Info, RotateCcw, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
@@ -8,6 +8,48 @@ import { draftProgress } from "@/utils/requirements";
 import type { Draft, DraftStatus } from "@/services/api.types";
 
 type Filter = "pending" | "all" | DraftStatus;
+
+const STATUS_TEXT: Record<string, string> = { pending: "Pending", approved: "Approved", rejected: "Rejected" };
+
+/** Why a draft ended as it did, when it was not the PO's own click. */
+function DraftNote({ note }: { note?: string | null }) {
+  if (!note) return null;
+  return (
+    <p className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+      <Info className="mt-0.5 size-3.5 shrink-0" />
+      {note}
+    </p>
+  );
+}
+
+/** A draft that changes a saved requirement (a later meeting withdrew it or replaced it), not a new requirement. */
+function ChangeCard({ draft, actions }: { draft: Draft; actions: ReactNode }) {
+  const change = draft.change!;
+  const withdraw = change.action === "withdraw";
+  return (
+    <div
+      className={`flex flex-col gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 ${draft.status === "rejected" ? "opacity-60" : ""}`}
+    >
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-mono font-semibold">{draft.draft_id}</span>
+        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium">
+          {withdraw ? "Withdraw a saved requirement" : "Replace a saved requirement"}
+        </span>
+        <span className="text-muted-foreground">{STATUS_TEXT[draft.status] ?? draft.status}</span>
+      </div>
+      <p className="flex items-center gap-2 text-sm font-medium">
+        {withdraw ? <Trash2 className="size-4" /> : <ArrowRightLeft className="size-4" />}
+        {withdraw ? `Withdraw ${change.target}` : `${change.by ?? "?"} replaces ${change.target}`}
+      </p>
+      {change.reason && <p className="text-sm text-muted-foreground">{change.reason}</p>}
+      {change.turns && change.turns.length > 0 && (
+        <p className="text-xs text-muted-foreground">Said in: {change.turns.join(", ")}</p>
+      )}
+      <DraftNote note={draft.note} />
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
 
 export function DraftProgress({ drafts }: { drafts: Draft[] }) {
   const p = draftProgress(drafts);
@@ -104,16 +146,8 @@ export function DraftBoard({
         </Typography>
       )}
 
-      {shown.map((draft) => (
-        <RequirementCard
-          key={draft.draft_id}
-          requirement={draft}
-          id={draft.saved_as ? `${draft.draft_id} → ${draft.saved_as}` : draft.draft_id}
-          status={draft.status}
-          origin={draft.origin}
-          sources={draft.sources}
-          dimmed={draft.status === "rejected"}
-          actions={
+      {shown.map((draft) => {
+        const actions =
             draft.status === "pending" ? (
               <>
                 <Button
@@ -145,10 +179,25 @@ export function DraftBoard({
               >
                 <RotateCcw /> Restore
               </Button>
-            ) : null
-          }
-        />
-      ))}
+            ) : null;
+        if (draft.change) {
+          return <ChangeCard key={draft.draft_id} draft={draft} actions={actions} />;
+        }
+        return (
+          <div key={draft.draft_id} className="flex flex-col gap-2">
+            <RequirementCard
+              requirement={draft}
+              id={draft.saved_as ? `${draft.draft_id} → ${draft.saved_as}` : draft.draft_id}
+              status={draft.status}
+              origin={draft.origin}
+              sources={draft.sources}
+              dimmed={draft.status === "rejected"}
+              actions={actions}
+            />
+            <DraftNote note={draft.note} />
+          </div>
+        );
+      })}
     </div>
   );
 }

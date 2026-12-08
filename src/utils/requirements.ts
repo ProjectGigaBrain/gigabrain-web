@@ -24,9 +24,10 @@ export function completeness(quality: RequirementQuality | undefined): number | 
   return checks.filter(Boolean).length / checks.length;
 }
 
-/** Saved of the drafts still in play (rejected ones leave the count), and the average format completeness. */
+/** Saved of the drafts still in play (rejected ones leave the count), and the average format completeness.
+ * A draft that changes a saved requirement (withdraw, replace) is not a requirement: it counts only as pending. */
 export function draftProgress(drafts: Draft[]) {
-  const inPlay = drafts.filter((d) => d.status !== "rejected");
+  const inPlay = drafts.filter((d) => d.status !== "rejected" && !d.change);
   const saved = inPlay.filter((d) => d.status === "approved").length;
   const scores = inPlay.map((d) => completeness(d.quality)).filter((v): v is number => v !== null);
   return {

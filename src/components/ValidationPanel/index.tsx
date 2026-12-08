@@ -55,6 +55,12 @@ export function ValidationPanel({
         Critic validation · <span className="capitalize">{label(validation.verdict)}</span>
       </summary>
       <div className="mt-3 flex flex-col gap-3">
+        {validation.verdict === "rejected" && (
+          <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs">
+            The Critic only informs: a requirement it rejects can still be approved, and the decision is yours. Read the
+            findings below before approving.
+          </p>
+        )}
         {items.length > 0 && (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {items.map(([name, score]) => (

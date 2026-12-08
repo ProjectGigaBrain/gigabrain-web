@@ -101,6 +101,15 @@ export interface ProposedRequirement {
 
 export type DraftStatus = "pending" | "approved" | "rejected";
 
+/** A change to a saved requirement that a later meeting decided: withdraw it or let another one take its place. */
+export interface DraftChange {
+  action: "withdraw" | "supersede" | string;
+  target: string;
+  by?: string | null;
+  reason?: string;
+  turns?: string[];
+}
+
 /** A requirement of the conversation the PO has not approved yet (or already approved/rejected). */
 export interface Draft extends ProposedRequirement {
   draft_id: string;
@@ -108,6 +117,10 @@ export interface Draft extends ProposedRequirement {
   origin: "chat" | "meeting" | string;
   saved_as: string | null;
   sources: RequirementSource[];
+  /** Set when the draft changes a saved requirement instead of adding one. */
+  change?: DraftChange | null;
+  /** Why the draft ended as it did, when it was not the PO's own click (e.g. a change that could not be applied). */
+  note?: string | null;
 }
 
 export interface BehindTheScenesEvent {
