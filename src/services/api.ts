@@ -54,7 +54,7 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
       return "Attachment is too large. Please select smaller files and try again.";
     }
     if (status === 415) {
-      return "Unsupported file type. Please attach a supported format (.pdf, .docx, .md, .txt, .csv, .json).";
+      return "Unsupported file type. Please attach a supported format (.pdf, .docx, .xml, .md, .txt, .csv, .json).";
     }
     if (status === 422) {
       return "Invalid message or attachment payload. Check your input and try again.";
