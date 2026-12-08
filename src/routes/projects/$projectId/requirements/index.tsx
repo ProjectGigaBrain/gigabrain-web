@@ -48,6 +48,7 @@ function statusLabel(status: string): string {
     deprecated: "Deprecated",
     under_review: "Under review",
     superseded: "Superseded",
+    withdrawn: "Withdrawn",
     split: "Split",
     merged: "Merged",
     rejected: "Rejected",

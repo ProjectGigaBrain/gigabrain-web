@@ -27,6 +27,7 @@ export const STATUS_LABEL: Record<string, string> = {
   active: "Saved requirement in force",
   under_review: "A requirement it depends on changed: review this one",
   superseded: "Replaced by a newer requirement",
+  withdrawn: "Withdrawn: a later decision dropped it and nothing replaces it",
   split: "Split into smaller requirements",
   merged: "Merged into another requirement",
 };
